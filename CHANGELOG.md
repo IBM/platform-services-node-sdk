@@ -1,3 +1,10 @@
+## [0.86.5](https://github.com/IBM/platform-services-node-sdk/compare/v0.86.4...v0.86.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** bump ibm cloud sdk core to latest version ([#372](https://github.com/IBM/platform-services-node-sdk/issues/372)) ([faf12a4](https://github.com/IBM/platform-services-node-sdk/commit/faf12a451835156f130a8faf15a23a9486de0de5))
+
 ## [0.86.4](https://github.com/IBM/platform-services-node-sdk/compare/v0.86.3...v0.86.4) (2026-11-25)
 
 
