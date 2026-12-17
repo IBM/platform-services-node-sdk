@@ -15,8 +15,11 @@
  */
 
 /**
- * IBM OpenAPI SDK Code Generator Version: 3.114.4-9b56d441-20260612-210048
+ * IBM OpenAPI SDK Code Generator Version: 3.117.2-f568b7d6-20261016-181021
  */
+
+/* eslint-disable max-classes-per-file */
+/* eslint-disable no-await-in-loop */
 
 import * as extend from 'extend';
 import { IncomingHttpHeaders, OutgoingHttpHeaders } from 'http';
@@ -26,6 +29,7 @@ import {
   BaseService,
   UserOptions,
   getAuthenticatorFromEnvironment,
+  getQueryParam,
   validateParams,
 } from 'ibm-cloud-sdk-core';
 import { getSdkHeaders } from '../lib/common';
@@ -204,6 +208,19 @@ class ContextBasedRestrictionsV1 extends BaseService {
    * @param {string} [params.name] - The name of the zone.
    * @param {string} [params.sort] - Sorts results by using a valid sort field. To learn more, see
    * [Sorting](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-sorting).
+   * @param {number} [params.limit] - The number of resources to return. To learn more, see
+   * [Pagination](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-pagination).
+   * @param {string} [params.start] - The page token query parameter which determine which zone to start the page on or
+   * after. To learn more, see [Pagination](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-pagination).
+   * @param {string} [params.view] - The zone listing view:
+   *   * `summary` - Returns summary zone definitions with address previews. This is the default.
+   *   * `full` - Returns full zone definitions with all addresses. Requires the `limit` query parameter.
+   * @param {string} [params.sharing] - Filter zones by their sharing status relative to the requesting account. If
+   * omitted, all zones accessible to the account are returned (both local and received).
+   *   * `local` - Returns only zones owned by this account
+   *   * `local_shared` - Returns only zones owned by this account that are shared with at least one other account
+   *   * `local_not_shared` - Returns only zones owned by this account that are not shared with any other account
+   *   * `received` - Returns only zones that another account has shared with this account.
    * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
    * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneList>>}
    */
@@ -218,6 +235,10 @@ class ContextBasedRestrictionsV1 extends BaseService {
       'transactionId',
       'name',
       'sort',
+      'limit',
+      'start',
+      'view',
+      'sharing',
       'signal',
       'headers',
     ];
@@ -230,6 +251,10 @@ class ContextBasedRestrictionsV1 extends BaseService {
       'account_id': _params.accountId,
       'name': _params.name,
       'sort': _params.sort,
+      'limit': _params.limit,
+      'start': _params.start,
+      'view': _params.view,
+      'sharing': _params.sharing,
     };
 
     const sdkHeaders = getSdkHeaders(
@@ -640,8 +665,6 @@ class ContextBasedRestrictionsV1 extends BaseService {
    * @param {string} [params.description] - The description of the rule.
    * @param {NewRuleOperations} [params.operations] - The operations this rule applies to.
    * @param {string} [params.enforcementMode] - The rule enforcement mode:
-   *
-   *
    *  * `enabled` - The restrictions are enforced and reported. This is the default.
    *  * `disabled` - The restrictions are disabled. Nothing is enforced or reported.
    *  * `report` - The restrictions are evaluated and reported, but not enforced.
@@ -903,8 +926,6 @@ class ContextBasedRestrictionsV1 extends BaseService {
    * @param {string} [params.description] - The description of the rule.
    * @param {NewRuleOperations} [params.operations] - The operations this rule applies to.
    * @param {string} [params.enforcementMode] - The rule enforcement mode:
-   *
-   *
    *  * `enabled` - The restrictions are enforced and reported. This is the default.
    *  * `disabled` - The restrictions are disabled. Nothing is enforced or reported.
    *  * `report` - The restrictions are evaluated and reported, but not enforced.
@@ -1124,6 +1145,433 @@ class ContextBasedRestrictionsV1 extends BaseService {
     return this.createRequest(parameters);
   }
   /*************************
+   * zoneAssignments
+   ************************/
+
+  /**
+   * Create a zone assignment.
+   *
+   * This operation creates a zone assignment for the specified account. Processing is asynchronous; a successful
+   * response indicates the assignment has been accepted and queued for processing.
+   *
+   * @param {Object} [params] - The parameters to send to the service.
+   * @param {string} [params.accountId] - The ID of the account that owns the zones being assigned.
+   * @param {EnterpriseTarget} [params.target] - The enterprise entity to which the zones are being assigned.
+   * @param {ZoneAssignmentZoneSpec[]} [params.zones] - The list of zones to assign.
+   * @param {string} [params.xCorrelationId] - The supplied or generated value of this header is logged for a request
+   * and repeated in a response header for the corresponding response. The same value is used for downstream requests
+   * and retries of those requests. If a value of this headers is not supplied in a request, the service generates a
+   * random (version 4) UUID.
+   * @param {string} [params.transactionId] - Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id`
+   * header. It is supported for backward compatibility with other IBM platform services that support the
+   * `Transaction-Id` header only. If both `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has
+   * the precedence over `Transaction-Id`.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignmentBulkOutput>>}
+   */
+  public createZoneAssignment(
+    params?: ContextBasedRestrictionsV1.CreateZoneAssignmentParams
+  ): Promise<
+    ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignmentBulkOutput>
+  > {
+    const _params = { ...params };
+    const _requiredParams = [];
+    const _validParams = [
+      'accountId',
+      'target',
+      'zones',
+      'xCorrelationId',
+      'transactionId',
+      'signal',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const body = {
+      'account_id': _params.accountId,
+      'target': _params.target,
+      'zones': _params.zones,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'createZoneAssignment'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/zone_assignments',
+        method: 'POST',
+        body,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          this.baseOptions.headers,
+          {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-Correlation-Id': _params.xCorrelationId,
+            'Transaction-Id': _params.transactionId,
+          },
+          _params.headers
+        ),
+        axiosOptions: {
+          signal: _params.signal,
+        },
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * List zone assignments.
+   *
+   * This operation lists zone assignments in the specified account.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.accountId - The ID of the managing account.
+   * @param {string} [params.xCorrelationId] - The supplied or generated value of this header is logged for a request
+   * and repeated in a response header for the corresponding response. The same value is used for downstream requests
+   * and retries of those requests. If a value of this headers is not supplied in a request, the service generates a
+   * random (version 4) UUID.
+   * @param {string} [params.transactionId] - Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id`
+   * header. It is supported for backward compatibility with other IBM platform services that support the
+   * `Transaction-Id` header only. If both `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has
+   * the precedence over `Transaction-Id`.
+   * @param {string} [params.zoneId] - The globally unique ID of the zone.
+   * @param {string} [params.targetType] - The type of the target enterprise entity (e.g. `Account`).
+   * @param {string} [params.targetId] - The ID of the target enterprise entity.
+   * @param {string} [params.status] - The status of the zone assignment.
+   * @param {string} [params.sort] - Sorts results by using a valid sort field. To learn more, see
+   * [Sorting](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-sorting).
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignmentList>>}
+   */
+  public listZoneAssignments(
+    params: ContextBasedRestrictionsV1.ListZoneAssignmentsParams
+  ): Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignmentList>> {
+    const _params = { ...params };
+    const _requiredParams = ['accountId'];
+    const _validParams = [
+      'accountId',
+      'xCorrelationId',
+      'transactionId',
+      'zoneId',
+      'targetType',
+      'targetId',
+      'status',
+      'sort',
+      'signal',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const query = {
+      'account_id': _params.accountId,
+      'zone_id': _params.zoneId,
+      'target_type': _params.targetType,
+      'target_id': _params.targetId,
+      'status': _params.status,
+      'sort': _params.sort,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'listZoneAssignments'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/zone_assignments',
+        method: 'GET',
+        qs: query,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          this.baseOptions.headers,
+          {
+            'Accept': 'application/json',
+            'X-Correlation-Id': _params.xCorrelationId,
+            'Transaction-Id': _params.transactionId,
+          },
+          _params.headers
+        ),
+        axiosOptions: {
+          signal: _params.signal,
+        },
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Get a zone assignment.
+   *
+   * This operation retrieves the zone assignment identified by the specified zone assignment ID.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.zoneAssignmentId - The ID of a zone assignment.
+   * @param {string} [params.xCorrelationId] - The supplied or generated value of this header is logged for a request
+   * and repeated in a response header for the corresponding response. The same value is used for downstream requests
+   * and retries of those requests. If a value of this headers is not supplied in a request, the service generates a
+   * random (version 4) UUID.
+   * @param {string} [params.transactionId] - Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id`
+   * header. It is supported for backward compatibility with other IBM platform services that support the
+   * `Transaction-Id` header only. If both `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has
+   * the precedence over `Transaction-Id`.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignment>>}
+   */
+  public getZoneAssignment(
+    params: ContextBasedRestrictionsV1.GetZoneAssignmentParams
+  ): Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignment>> {
+    const _params = { ...params };
+    const _requiredParams = ['zoneAssignmentId'];
+    const _validParams = [
+      'zoneAssignmentId',
+      'xCorrelationId',
+      'transactionId',
+      'signal',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const path = {
+      'zone_assignment_id': _params.zoneAssignmentId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'getZoneAssignment'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/zone_assignments/{zone_assignment_id}',
+        method: 'GET',
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          this.baseOptions.headers,
+          {
+            'Accept': 'application/json',
+            'X-Correlation-Id': _params.xCorrelationId,
+            'Transaction-Id': _params.transactionId,
+          },
+          _params.headers
+        ),
+        axiosOptions: {
+          signal: _params.signal,
+        },
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Update a zone assignment.
+   *
+   * This operation updates the zone assignment identified by the specified zone assignment ID. The only supported
+   * update is retrying a failed assignment by setting the status to `accepted`. Processing is asynchronous; a
+   * successful response indicates the assignment has been re-queued for processing. When modifications are made to an
+   * enterprise hierarchy, existing assignments are reprocessed to reflect account additions and removals within the
+   * scope of the assignment. This processing may trigger an unshare operation in target accounts that are no longer
+   * covered by any assignment. If rules in those accounts reference the shared zone, the unshare will fail for that
+   * account — causing the overall assignment update to fail — unless `force` is set to `true`. Failures in one target
+   * account do not prevent the unshare from proceeding in other target accounts.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.zoneAssignmentId - The ID of a zone assignment.
+   * @param {string} params.ifMatch - The current revision of the resource being updated. This can be found in the
+   * Create/Get/Update resource response ETag header.
+   * @param {string} [params.xCorrelationId] - The supplied or generated value of this header is logged for a request
+   * and repeated in a response header for the corresponding response. The same value is used for downstream requests
+   * and retries of those requests. If a value of this headers is not supplied in a request, the service generates a
+   * random (version 4) UUID.
+   * @param {string} [params.transactionId] - Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id`
+   * header. It is supported for backward compatibility with other IBM platform services that support the
+   * `Transaction-Id` header only. If both `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has
+   * the precedence over `Transaction-Id`.
+   * @param {boolean} [params.force] - If `true`, references to the shared zone are automatically removed from any rules
+   * in target accounts that are being unshared as a result of this update — specifically, accounts that have moved
+   * outside the assignment's target in the enterprise hierarchy and are not covered by another zone assignment. Without
+   * this flag, the unshare will fail for any such account whose rules still reference the zone, causing the overall
+   * assignment update to fail. Failures in one target account do not prevent the unshare from proceeding in other
+   * target accounts.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignment>>}
+   */
+  public patchZoneAssignment(
+    params: ContextBasedRestrictionsV1.PatchZoneAssignmentParams
+  ): Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.ZoneAssignment>> {
+    const _params = { ...params };
+    const _requiredParams = ['zoneAssignmentId', 'ifMatch'];
+    const _validParams = [
+      'zoneAssignmentId',
+      'ifMatch',
+      'xCorrelationId',
+      'transactionId',
+      'force',
+      'signal',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const query = {
+      'force': _params.force,
+    };
+
+    const path = {
+      'zone_assignment_id': _params.zoneAssignmentId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'patchZoneAssignment'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/zone_assignments/{zone_assignment_id}',
+        method: 'PATCH',
+        qs: query,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          this.baseOptions.headers,
+          {
+            'Accept': 'application/json',
+            'If-Match': _params.ifMatch,
+            'X-Correlation-Id': _params.xCorrelationId,
+            'Transaction-Id': _params.transactionId,
+          },
+          _params.headers
+        ),
+        axiosOptions: {
+          signal: _params.signal,
+        },
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+
+  /**
+   * Delete a zone assignment.
+   *
+   * This operation deletes the zone assignment identified by the specified zone assignment ID. Processing is
+   * asynchronous; a successful response indicates the deletion has been accepted and queued for processing. Depending
+   * on the remaining zone assignments for the shared zone, deleting an assignment may trigger an unshare operation in
+   * target accounts that are no longer covered by any assignment. If rules in those accounts reference the shared zone,
+   * the unshare will fail for that account — causing the overall assignment deletion to fail — unless `force` is set to
+   * `true`. Failures in one target account do not prevent the unshare from proceeding in other target accounts.
+   *
+   * @param {Object} params - The parameters to send to the service.
+   * @param {string} params.zoneAssignmentId - The ID of a zone assignment.
+   * @param {string} [params.xCorrelationId] - The supplied or generated value of this header is logged for a request
+   * and repeated in a response header for the corresponding response. The same value is used for downstream requests
+   * and retries of those requests. If a value of this headers is not supplied in a request, the service generates a
+   * random (version 4) UUID.
+   * @param {string} [params.transactionId] - Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id`
+   * header. It is supported for backward compatibility with other IBM platform services that support the
+   * `Transaction-Id` header only. If both `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has
+   * the precedence over `Transaction-Id`.
+   * @param {boolean} [params.force] - If `true`, references to the shared zone are automatically removed from any rules
+   * in target accounts that are being unshared as a result of this deletion — specifically, accounts that are not
+   * covered by another zone assignment. Without this flag, the unshare will fail for any such account whose rules still
+   * reference the zone, causing the overall assignment deletion to fail. Failures in one target account do not prevent
+   * the unshare from proceeding in other target accounts.
+   * @param {OutgoingHttpHeaders} [params.headers] - Custom request headers
+   * @returns {Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.EmptyObject>>}
+   */
+  public deleteZoneAssignment(
+    params: ContextBasedRestrictionsV1.DeleteZoneAssignmentParams
+  ): Promise<ContextBasedRestrictionsV1.Response<ContextBasedRestrictionsV1.EmptyObject>> {
+    const _params = { ...params };
+    const _requiredParams = ['zoneAssignmentId'];
+    const _validParams = [
+      'zoneAssignmentId',
+      'xCorrelationId',
+      'transactionId',
+      'force',
+      'signal',
+      'headers',
+    ];
+    const _validationErrors = validateParams(_params, _requiredParams, _validParams);
+    if (_validationErrors) {
+      return Promise.reject(_validationErrors);
+    }
+
+    const query = {
+      'force': _params.force,
+    };
+
+    const path = {
+      'zone_assignment_id': _params.zoneAssignmentId,
+    };
+
+    const sdkHeaders = getSdkHeaders(
+      ContextBasedRestrictionsV1.DEFAULT_SERVICE_NAME,
+      'v1',
+      'deleteZoneAssignment'
+    );
+
+    const parameters = {
+      options: {
+        url: '/v1/zone_assignments/{zone_assignment_id}',
+        method: 'DELETE',
+        qs: query,
+        path,
+      },
+      defaultOptions: extend(true, {}, this.baseOptions, {
+        headers: extend(
+          true,
+          sdkHeaders,
+          this.baseOptions.headers,
+          {
+            'X-Correlation-Id': _params.xCorrelationId,
+            'Transaction-Id': _params.transactionId,
+          },
+          _params.headers
+        ),
+        axiosOptions: {
+          signal: _params.signal,
+        },
+      }),
+    };
+
+    return this.createRequest(parameters);
+  }
+  /*************************
    * operations
    ************************/
 
@@ -1287,6 +1735,43 @@ namespace ContextBasedRestrictionsV1 {
      *  [Sorting](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-sorting).
      */
     sort?: string;
+    /** The number of resources to return. To learn more, see
+     *  [Pagination](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-pagination).
+     */
+    limit?: number;
+    /** The page token query parameter which determine which zone to start the page on or after. To learn more, see
+     *  [Pagination](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-pagination).
+     */
+    start?: string;
+    /** The zone listing view:
+     *    * `summary` - Returns summary zone definitions with address previews. This is the default.
+     *    * `full` - Returns full zone definitions with all addresses. Requires the `limit` query parameter.
+     */
+    view?: ListZonesConstants.View | string;
+    /** Filter zones by their sharing status relative to the requesting account. If omitted, all zones accessible to
+     *  the account are returned (both local and received).
+     *    * `local` - Returns only zones owned by this account
+     *    * `local_shared` - Returns only zones owned by this account that are shared with at least one other account
+     *    * `local_not_shared` - Returns only zones owned by this account that are not shared with any other account
+     *    * `received` - Returns only zones that another account has shared with this account.
+     */
+    sharing?: ListZonesConstants.Sharing | string;
+  }
+
+  /** Constants for the `listZones` operation. */
+  export namespace ListZonesConstants {
+    /** The zone listing view: * `summary` - Returns summary zone definitions with address previews. This is the default. * `full` - Returns full zone definitions with all addresses. Requires the `limit` query parameter. */
+    export enum View {
+      SUMMARY = 'summary',
+      FULL = 'full',
+    }
+    /** Filter zones by their sharing status relative to the requesting account. If omitted, all zones accessible to the account are returned (both local and received). * `local` - Returns only zones owned by this account * `local_shared` - Returns only zones owned by this account that are shared with at least one other account * `local_not_shared` - Returns only zones owned by this account that are not shared with any other account * `received` - Returns only zones that another account has shared with this account. */
+    export enum Sharing {
+      LOCAL = 'local',
+      LOCAL_SHARED = 'local_shared',
+      LOCAL_NOT_SHARED = 'local_not_shared',
+      RECEIVED = 'received',
+    }
   }
 
   /** Parameters for the `getZone` operation. */
@@ -1410,8 +1895,6 @@ namespace ContextBasedRestrictionsV1 {
     /** The operations this rule applies to. */
     operations?: NewRuleOperations;
     /** The rule enforcement mode:
-     *
-     *
      *   * `enabled` - The restrictions are enforced and reported. This is the default.
      *   * `disabled` - The restrictions are disabled. Nothing is enforced or reported.
      *   * `report` - The restrictions are evaluated and reported, but not enforced.
@@ -1523,8 +2006,6 @@ namespace ContextBasedRestrictionsV1 {
     /** The operations this rule applies to. */
     operations?: NewRuleOperations;
     /** The rule enforcement mode:
-     *
-     *
      *   * `enabled` - The restrictions are enforced and reported. This is the default.
      *   * `disabled` - The restrictions are disabled. Nothing is enforced or reported.
      *   * `report` - The restrictions are evaluated and reported, but not enforced.
@@ -1585,6 +2066,144 @@ namespace ContextBasedRestrictionsV1 {
      *  `Transaction-Id`.
      */
     transactionId?: string;
+  }
+
+  /** Parameters for the `createZoneAssignment` operation. */
+  export interface CreateZoneAssignmentParams extends DefaultParams {
+    /** The ID of the account that owns the zones being assigned. */
+    accountId?: string;
+    /** The enterprise entity to which the zones are being assigned. */
+    target?: EnterpriseTarget;
+    /** The list of zones to assign. */
+    zones?: ZoneAssignmentZoneSpec[];
+    /** The supplied or generated value of this header is logged for a request and repeated in a response header for
+     *  the corresponding response. The same value is used for downstream requests and retries of those requests. If a
+     *  value of this headers is not supplied in a request, the service generates a random (version 4) UUID.
+     */
+    xCorrelationId?: string;
+    /** Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id` header. It is supported for
+     *  backward compatibility with other IBM platform services that support the `Transaction-Id` header only. If both
+     *  `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has the precedence over
+     *  `Transaction-Id`.
+     */
+    transactionId?: string;
+  }
+
+  /** Parameters for the `listZoneAssignments` operation. */
+  export interface ListZoneAssignmentsParams extends DefaultParams {
+    /** The ID of the managing account. */
+    accountId: string;
+    /** The supplied or generated value of this header is logged for a request and repeated in a response header for
+     *  the corresponding response. The same value is used for downstream requests and retries of those requests. If a
+     *  value of this headers is not supplied in a request, the service generates a random (version 4) UUID.
+     */
+    xCorrelationId?: string;
+    /** Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id` header. It is supported for
+     *  backward compatibility with other IBM platform services that support the `Transaction-Id` header only. If both
+     *  `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has the precedence over
+     *  `Transaction-Id`.
+     */
+    transactionId?: string;
+    /** The globally unique ID of the zone. */
+    zoneId?: string;
+    /** The type of the target enterprise entity (e.g. `Account`). */
+    targetType?: ListZoneAssignmentsConstants.TargetType | string;
+    /** The ID of the target enterprise entity. */
+    targetId?: string;
+    /** The status of the zone assignment. */
+    status?: ListZoneAssignmentsConstants.Status | string;
+    /** Sorts results by using a valid sort field. To learn more, see
+     *  [Sorting](https://cloud.ibm.com/docs/api-handbook?topic=api-handbook-sorting).
+     */
+    sort?: string;
+  }
+
+  /** Constants for the `listZoneAssignments` operation. */
+  export namespace ListZoneAssignmentsConstants {
+    /** The type of the target enterprise entity (e.g. `Account`). */
+    export enum TargetType {
+      ACCOUNT = 'Account',
+      ACCOUNTGROUP = 'AccountGroup',
+      ENTERPRISE = 'Enterprise',
+    }
+    /** The status of the zone assignment. */
+    export enum Status {
+      ACCEPTED = 'accepted',
+      IN_PROGRESS = 'in_progress',
+      SUCCEEDED = 'succeeded',
+      FAILURE = 'failure',
+      SUPERSEDED = 'superseded',
+    }
+  }
+
+  /** Parameters for the `getZoneAssignment` operation. */
+  export interface GetZoneAssignmentParams extends DefaultParams {
+    /** The ID of a zone assignment. */
+    zoneAssignmentId: string;
+    /** The supplied or generated value of this header is logged for a request and repeated in a response header for
+     *  the corresponding response. The same value is used for downstream requests and retries of those requests. If a
+     *  value of this headers is not supplied in a request, the service generates a random (version 4) UUID.
+     */
+    xCorrelationId?: string;
+    /** Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id` header. It is supported for
+     *  backward compatibility with other IBM platform services that support the `Transaction-Id` header only. If both
+     *  `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has the precedence over
+     *  `Transaction-Id`.
+     */
+    transactionId?: string;
+  }
+
+  /** Parameters for the `patchZoneAssignment` operation. */
+  export interface PatchZoneAssignmentParams extends DefaultParams {
+    /** The ID of a zone assignment. */
+    zoneAssignmentId: string;
+    /** The current revision of the resource being updated. This can be found in the Create/Get/Update resource
+     *  response ETag header.
+     */
+    ifMatch: string;
+    /** The supplied or generated value of this header is logged for a request and repeated in a response header for
+     *  the corresponding response. The same value is used for downstream requests and retries of those requests. If a
+     *  value of this headers is not supplied in a request, the service generates a random (version 4) UUID.
+     */
+    xCorrelationId?: string;
+    /** Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id` header. It is supported for
+     *  backward compatibility with other IBM platform services that support the `Transaction-Id` header only. If both
+     *  `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has the precedence over
+     *  `Transaction-Id`.
+     */
+    transactionId?: string;
+    /** If `true`, references to the shared zone are automatically removed from any rules in target accounts that
+     *  are being unshared as a result of this update — specifically, accounts that have moved outside the assignment's
+     *  target in the enterprise hierarchy and are not covered by another zone assignment. Without this flag, the
+     *  unshare will fail for any such account whose rules still reference the zone, causing the overall assignment
+     *  update to fail. Failures in one target account do not prevent the unshare from proceeding in other target
+     *  accounts.
+     */
+    force?: boolean;
+  }
+
+  /** Parameters for the `deleteZoneAssignment` operation. */
+  export interface DeleteZoneAssignmentParams extends DefaultParams {
+    /** The ID of a zone assignment. */
+    zoneAssignmentId: string;
+    /** The supplied or generated value of this header is logged for a request and repeated in a response header for
+     *  the corresponding response. The same value is used for downstream requests and retries of those requests. If a
+     *  value of this headers is not supplied in a request, the service generates a random (version 4) UUID.
+     */
+    xCorrelationId?: string;
+    /** Deprecated: The `Transaction-Id` header behaves as the `X-Correlation-Id` header. It is supported for
+     *  backward compatibility with other IBM platform services that support the `Transaction-Id` header only. If both
+     *  `X-Correlation-Id` and `Transaction-Id` are provided, `X-Correlation-Id` has the precedence over
+     *  `Transaction-Id`.
+     */
+    transactionId?: string;
+    /** If `true`, references to the shared zone are automatically removed from any rules in target accounts that
+     *  are being unshared as a result of this deletion — specifically, accounts that are not covered by another zone
+     *  assignment. Without this flag, the unshare will fail for any such account whose rules still reference the zone,
+     *  causing the overall assignment deletion to fail. Failures in one target account do not prevent the unshare from
+     *  proceeding in other target accounts.
+     */
+    force?: boolean;
   }
 
   /** Parameters for the `listAvailableServiceOperations` operation. */
@@ -1694,6 +2313,94 @@ namespace ContextBasedRestrictionsV1 {
   }
 
   /**
+   * The result of applying a zone assignment to a target entity.
+   */
+  export interface EnterpriseResource {
+    /** The identifier of the resource that was created as a result of the assignment. */
+    resource_created?: EnterpriseResourceID;
+    /** The error that occurred when applying the assignment to this target, if any. */
+    error_message?: ErrorContainer;
+  }
+
+  /**
+   * An identifier for a created enterprise resource.
+   */
+  export interface EnterpriseResourceID {
+    /** The ID of the created resource. */
+    id: string;
+  }
+
+  /**
+   * An enterprise entity target (e.g. an account within an enterprise).
+   */
+  export interface EnterpriseTarget {
+    /** The type of the enterprise target. */
+    type: EnterpriseTarget.Constants.Type | string;
+    /** The ID of the enterprise target entity. */
+    id: string;
+  }
+  export namespace EnterpriseTarget {
+    export namespace Constants {
+      /** The type of the enterprise target. */
+      export enum Type {
+        ACCOUNT = 'Account',
+        ACCOUNTGROUP = 'AccountGroup',
+        ENTERPRISE = 'Enterprise',
+      }
+    }
+  }
+
+  /**
+   * Error details to return for failed operations.
+   */
+  export interface Error {
+    /** A code that is used to identify the problem that caused the error. */
+    code: string;
+    /** An extended description that describes the solution to the problem. */
+    message: string;
+    /** The publicly-accessible URL where information about the error can be read in a web browser. */
+    more_info?: string;
+    /** The error target. */
+    target?: ErrorTarget;
+    /** The underlying cause of the error. */
+    cause?: string;
+  }
+
+  /**
+   * Container of error details to return for failed operations.
+   */
+  export interface ErrorContainer {
+    /** An array with at least one error. */
+    errors: Error[];
+    /** A lowercase UUID uniquely identifying the request. */
+    trace: string;
+    /** The HTTP status code used for the response. */
+    status_code: number;
+  }
+
+  /**
+   * The error target.
+   */
+  export interface ErrorTarget {
+    /** The error target type. */
+    type: ErrorTarget.Constants.Type | string;
+    /** The error target name. */
+    name: string;
+    /** The error target value. */
+    value?: string;
+  }
+  export namespace ErrorTarget {
+    export namespace Constants {
+      /** The error target type. */
+      export enum Type {
+        FIELD = 'field',
+        PARAMETER = 'parameter',
+        HEADER = 'header',
+      }
+    }
+  }
+
+  /**
    * The operations this rule applies to.
    */
   export interface NewRuleOperations {
@@ -1706,6 +2413,8 @@ namespace ContextBasedRestrictionsV1 {
    */
   export interface NewRuleOperationsApiTypesItem {
     api_type_id: string;
+    display_name?: string;
+    description?: string;
   }
 
   /**
@@ -1767,8 +2476,6 @@ namespace ContextBasedRestrictionsV1 {
     /** The operations this rule applies to. */
     operations?: NewRuleOperations;
     /** The rule enforcement mode:
-     *
-     *
      *   * `enabled` - The restrictions are enforced and reported. This is the default.
      *   * `disabled` - The restrictions are disabled. Nothing is enforced or reported.
      *   * `report` - The restrictions are evaluated and reported, but not enforced.
@@ -1913,6 +2620,196 @@ namespace ContextBasedRestrictionsV1 {
   }
 
   /**
+   * A zone assignment output object (full detail).
+   */
+  export interface ZoneAssignment {
+    /** The globally unique ID of the zone assignment. */
+    id: string;
+    /** The zone assignment CRN. */
+    crn: string;
+    /** The ID of the account that owns the zones being assigned. */
+    account_id: string;
+    /** The enterprise target entity. */
+    target: ZoneAssignmentTarget;
+    /** The zone that was assigned. */
+    zone: ZoneAssignmentZone;
+    /** The last or in-progress enterprise operation on the zone assignment. */
+    operation: ZoneAssignment.Constants.Operation | string;
+    /** The current status of the zone assignment. */
+    status: ZoneAssignment.Constants.Status | string;
+    /** The per-target results of applying the assignment. */
+    resources: ZoneAssignmentResource[];
+    /** The href link to the resource. */
+    href: string;
+    /** The time the resource was created. */
+    created_at: string;
+    /** IAM ID of the user or service which created the resource. */
+    created_by_id: string;
+    /** The last time the resource was modified. */
+    last_modified_at: string;
+    /** IAM ID of the user or service which modified the resource. */
+    last_modified_by_id: string;
+  }
+  export namespace ZoneAssignment {
+    export namespace Constants {
+      /** The last or in-progress enterprise operation on the zone assignment. */
+      export enum Operation {
+        APPLY = 'apply',
+        UPDATE = 'update',
+        REMOVE = 'remove',
+      }
+      /** The current status of the zone assignment. */
+      export enum Status {
+        ACCEPTED = 'accepted',
+        IN_PROGRESS = 'in_progress',
+        SUCCEEDED = 'succeeded',
+        FAILURE = 'failure',
+        SUPERSEDED = 'superseded',
+      }
+    }
+  }
+
+  /**
+   * The response body for a create zone assignment request.
+   */
+  export interface ZoneAssignmentBulkOutput {
+    /** The list of created zone assignments. */
+    assignments: ZoneAssignment[];
+  }
+
+  /**
+   * The response object of the list_zone_assignments operation.
+   */
+  export interface ZoneAssignmentList {
+    /** The number of returned results. */
+    count: number;
+    /** The returned zone assignments. */
+    assignments: ZoneAssignmentSummary[];
+  }
+
+  /**
+   * The per-target result of a zone assignment.
+   */
+  export interface ZoneAssignmentResource {
+    /** The enterprise target entity this result applies to. */
+    target: EnterpriseTarget;
+    /** The zone application result for this target. */
+    zone: EnterpriseResource;
+  }
+
+  /**
+   * A zone assignment summary output object (list view).
+   */
+  export interface ZoneAssignmentSummary {
+    /** The globally unique ID of the zone assignment. */
+    id: string;
+    /** The zone assignment CRN. */
+    crn: string;
+    /** The ID of the account that owns the zones being assigned. */
+    account_id: string;
+    /** The enterprise target entity. */
+    target: ZoneAssignmentSummaryTarget;
+    /** The zone that was assigned. */
+    zone: ZoneAssignmentSummaryZone;
+    /** The last or in-progress enterprise operation on the zone assignment. */
+    operation: ZoneAssignmentSummary.Constants.Operation | string;
+    /** The current status of the zone assignment. */
+    status: ZoneAssignmentSummary.Constants.Status | string;
+    /** The href link to the resource. */
+    href: string;
+    /** The time the resource was created. */
+    created_at: string;
+    /** IAM ID of the user or service which created the resource. */
+    created_by_id: string;
+    /** The last time the resource was modified. */
+    last_modified_at: string;
+    /** IAM ID of the user or service which modified the resource. */
+    last_modified_by_id: string;
+  }
+  export namespace ZoneAssignmentSummary {
+    export namespace Constants {
+      /** The last or in-progress enterprise operation on the zone assignment. */
+      export enum Operation {
+        APPLY = 'apply',
+        UPDATE = 'update',
+        REMOVE = 'remove',
+      }
+      /** The current status of the zone assignment. */
+      export enum Status {
+        ACCEPTED = 'accepted',
+        IN_PROGRESS = 'in_progress',
+        SUCCEEDED = 'succeeded',
+        FAILURE = 'failure',
+        SUPERSEDED = 'superseded',
+      }
+    }
+  }
+
+  /**
+   * The enterprise target entity.
+   */
+  export interface ZoneAssignmentSummaryTarget {
+    /** The type of the enterprise target. */
+    type: ZoneAssignmentSummaryTarget.Constants.Type | string;
+    /** The ID of the enterprise target entity. */
+    id: string;
+  }
+  export namespace ZoneAssignmentSummaryTarget {
+    export namespace Constants {
+      /** The type of the enterprise target. */
+      export enum Type {
+        ACCOUNT = 'Account',
+        ACCOUNTGROUP = 'AccountGroup',
+        ENTERPRISE = 'Enterprise',
+      }
+    }
+  }
+
+  /**
+   * The zone that was assigned.
+   */
+  export interface ZoneAssignmentSummaryZone {
+    /** The ID of the network zone. */
+    id: string;
+  }
+
+  /**
+   * The enterprise target entity.
+   */
+  export interface ZoneAssignmentTarget {
+    /** The type of the enterprise target. */
+    type: ZoneAssignmentTarget.Constants.Type | string;
+    /** The ID of the enterprise target entity. */
+    id: string;
+  }
+  export namespace ZoneAssignmentTarget {
+    export namespace Constants {
+      /** The type of the enterprise target. */
+      export enum Type {
+        ACCOUNT = 'Account',
+        ACCOUNTGROUP = 'AccountGroup',
+        ENTERPRISE = 'Enterprise',
+      }
+    }
+  }
+
+  /**
+   * The zone that was assigned.
+   */
+  export interface ZoneAssignmentZone {
+    /** The ID of the network zone. */
+    id: string;
+  }
+
+  /**
+   * A reference to a network zone to be assigned.
+   */
+  export interface ZoneAssignmentZoneSpec {
+    /** The ID of the network zone. */
+    id: string;
+  }
+
+  /**
    * The response object of the ListZones operation.
    */
   export interface ZoneList {
@@ -1920,6 +2817,28 @@ namespace ContextBasedRestrictionsV1 {
     count: number;
     /** The returned zones. */
     zones: ZoneSummary[];
+    /** The maximum number of zones returned in the response. */
+    limit?: number;
+    /** A link to the first page of results. Present when pagination is used (limit parameter is specified). */
+    first?: ZoneListFirst;
+    /** A link to the next page of results. Present when there are more results available. */
+    next?: ZoneListNext;
+  }
+
+  /**
+   * A link to the first page of results. Present when pagination is used (limit parameter is specified).
+   */
+  export interface ZoneListFirst {
+    /** The URL for the first page. */
+    href?: string;
+  }
+
+  /**
+   * A link to the next page of results. Present when there are more results available.
+   */
+  export interface ZoneListNext {
+    /** The URL for the next page, including the start token. */
+    href?: string;
   }
 
   /**
@@ -1960,6 +2879,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressIPAddress.Constants.Type | string;
     /** The IP address. */
     value: string;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressIPAddress {
     export namespace Constants {
@@ -1978,6 +2899,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressIPAddressRange.Constants.Type | string;
     /** The ip range in <first-ip>-<last-ip> format. */
     value: string;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressIPAddressRange {
     export namespace Constants {
@@ -1996,6 +2919,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressInstance.Constants.Type | string;
     /** The instance CRN. */
     value: string;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressInstance {
     export namespace Constants {
@@ -2014,6 +2939,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressServiceRef.Constants.Type | string;
     /** A service reference value. */
     ref: ServiceRefValue;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressServiceRef {
     export namespace Constants {
@@ -2032,6 +2959,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressSubnet.Constants.Type | string;
     /** The subnet in CIDR format. */
     value: string;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressSubnet {
     export namespace Constants {
@@ -2050,6 +2979,8 @@ namespace ContextBasedRestrictionsV1 {
     type: AddressVPC.Constants.Type | string;
     /** The VPC CRN. */
     value: string;
+    /** The address id (for use by terraform only). */
+    id?: string;
   }
   export namespace AddressVPC {
     export namespace Constants {
@@ -2057,6 +2988,94 @@ namespace ContextBasedRestrictionsV1 {
       export enum Type {
         VPC = 'vpc',
       }
+    }
+  }
+
+  /*************************
+   * pager classes
+   ************************/
+
+  /**
+   * ZonesPager can be used to simplify the use of listZones().
+   */
+  export class ZonesPager {
+    protected _hasNext: boolean;
+
+    protected pageContext: any;
+
+    protected client: ContextBasedRestrictionsV1;
+
+    protected params: ContextBasedRestrictionsV1.ListZonesParams;
+
+    /**
+     * Construct a ZonesPager object.
+     *
+     * @param {ContextBasedRestrictionsV1}  client - The service client instance used to invoke listZones()
+     * @param {Object} params - The parameters to be passed to listZones()
+     * @constructor
+     * @returns {ZonesPager}
+     */
+    constructor(
+      client: ContextBasedRestrictionsV1,
+      params: ContextBasedRestrictionsV1.ListZonesParams
+    ) {
+      if (params && params.start) {
+        throw new Error(`the params.start field should not be set`);
+      }
+
+      this._hasNext = true;
+      this.pageContext = { next: undefined };
+      this.client = client;
+      this.params = JSON.parse(JSON.stringify(params || {}));
+    }
+
+    /**
+     * Returns true if there are potentially more results to be retrieved by invoking getNext().
+     * @returns {boolean}
+     */
+    public hasNext(): boolean {
+      return this._hasNext;
+    }
+
+    /**
+     * Returns the next page of results by invoking listZones().
+     * @returns {Promise<ContextBasedRestrictionsV1.ZoneSummary[]>}
+     */
+    public async getNext(): Promise<ContextBasedRestrictionsV1.ZoneSummary[]> {
+      if (!this.hasNext()) {
+        throw new Error('No more results available');
+      }
+
+      if (this.pageContext.next) {
+        this.params.start = this.pageContext.next;
+      }
+      const response = await this.client.listZones(this.params);
+      const { result } = response;
+
+      let next;
+      if (result && result.next) {
+        if (result.next.href) {
+          next = getQueryParam(result.next.href, 'start');
+        }
+      }
+      this.pageContext.next = next;
+      if (!this.pageContext.next) {
+        this._hasNext = false;
+      }
+      return result.zones;
+    }
+
+    /**
+     * Returns all results by invoking listZones() repeatedly until all pages of results have been retrieved.
+     * @returns {Promise<ContextBasedRestrictionsV1.ZoneSummary[]>}
+     */
+    public async getAll(): Promise<ContextBasedRestrictionsV1.ZoneSummary[]> {
+      const results: ZoneSummary[] = [];
+      while (this.hasNext()) {
+        const nextPage = await this.getNext();
+        results.push(...nextPage);
+      }
+      return results;
     }
   }
 }

@@ -14,6 +14,10 @@
  * limitations under the License.
  */
 
+/* eslint-disable no-await-in-loop */
+
+const nock = require('nock');
+
 // need to import the whole package to mock getAuthenticatorFromEnvironment
 const sdkCorePackage = require('ibm-cloud-sdk-core');
 
@@ -41,6 +45,12 @@ function mock_createRequest() {
   if (!createRequestMock) {
     createRequestMock = jest.spyOn(contextBasedRestrictionsService, 'createRequest');
     createRequestMock.mockImplementation(() => Promise.resolve());
+  }
+}
+function unmock_createRequest() {
+  if (createRequestMock) {
+    createRequestMock.mockRestore();
+    createRequestMock = null;
   }
 }
 
@@ -119,6 +129,7 @@ describe('ContextBasedRestrictionsV1', () => {
       const addressModel = {
         type: 'ipAddress',
         value: '169.23.56.234',
+        id: 'testString',
       };
 
       function __createZoneTest() {
@@ -210,12 +221,20 @@ describe('ContextBasedRestrictionsV1', () => {
         const transactionId = 'testString';
         const name = 'testString';
         const sort = 'testString';
+        const limit = 1;
+        const start = 'testString';
+        const view = 'summary';
+        const sharing = 'local';
         const listZonesParams = {
           accountId,
           xCorrelationId,
           transactionId,
           name,
           sort,
+          limit,
+          start,
+          view,
+          sharing,
         };
 
         const listZonesResult = contextBasedRestrictionsService.listZones(listZonesParams);
@@ -237,6 +256,10 @@ describe('ContextBasedRestrictionsV1', () => {
         expect(mockRequestOptions.qs.account_id).toEqual(accountId);
         expect(mockRequestOptions.qs.name).toEqual(name);
         expect(mockRequestOptions.qs.sort).toEqual(sort);
+        expect(mockRequestOptions.qs.limit).toEqual(limit);
+        expect(mockRequestOptions.qs.start).toEqual(start);
+        expect(mockRequestOptions.qs.view).toEqual(view);
+        expect(mockRequestOptions.qs.sharing).toEqual(sharing);
       }
 
       test('should pass the right params to createRequest with enable and disable retries', () => {
@@ -293,6 +316,68 @@ describe('ContextBasedRestrictionsV1', () => {
         }
 
         expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+
+    describe('ZonesPager tests', () => {
+      const serviceUrl = contextBasedRestrictionsServiceOptions.url;
+      const path = '/v1/zones';
+      const mockPagerResponse1 =
+        '{"next":{"href":"https://myhost.com/somePath?start=1"},"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value","id":"id"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}';
+      const mockPagerResponse2 =
+        '{"total_count":2,"limit":1,"zones":[{"id":"id","crn":"crn","name":"name","description":"description","addresses_preview":[{"type":"ipAddress","value":"value","id":"id"}],"address_count":13,"excluded_count":14,"href":"href","created_at":"2019-01-01T12:00:00.000Z","created_by_id":"created_by_id","last_modified_at":"2019-01-01T12:00:00.000Z","last_modified_by_id":"last_modified_by_id"}]}';
+
+      beforeEach(() => {
+        unmock_createRequest();
+        const scope = nock(serviceUrl)
+          .get((uri) => uri.includes(path))
+          .reply(200, mockPagerResponse1)
+          .get((uri) => uri.includes(path))
+          .reply(200, mockPagerResponse2);
+      });
+
+      afterEach(() => {
+        nock.cleanAll();
+        mock_createRequest();
+      });
+
+      test('getNext()', async () => {
+        const params = {
+          accountId: 'testString',
+          xCorrelationId: 'testString',
+          transactionId: 'testString',
+          name: 'testString',
+          sort: 'testString',
+          limit: 10,
+          view: 'summary',
+          sharing: 'local',
+        };
+        const allResults = [];
+        const pager = new ContextBasedRestrictionsV1.ZonesPager(contextBasedRestrictionsService, params);
+        while (pager.hasNext()) {
+          const nextPage = await pager.getNext();
+          expect(nextPage).not.toBeNull();
+          allResults.push(...nextPage);
+        }
+        expect(allResults).not.toBeNull();
+        expect(allResults).toHaveLength(2);
+      });
+
+      test('getAll()', async () => {
+        const params = {
+          accountId: 'testString',
+          xCorrelationId: 'testString',
+          transactionId: 'testString',
+          name: 'testString',
+          sort: 'testString',
+          limit: 10,
+          view: 'summary',
+          sharing: 'local',
+        };
+        const pager = new ContextBasedRestrictionsV1.ZonesPager(contextBasedRestrictionsService, params);
+        const allResults = await pager.getAll();
+        expect(allResults).not.toBeNull();
+        expect(allResults).toHaveLength(2);
       });
     });
   });
@@ -395,6 +480,7 @@ describe('ContextBasedRestrictionsV1', () => {
       const addressModel = {
         type: 'ipAddress',
         value: '169.23.56.234',
+        id: 'testString',
       };
 
       function __replaceZoneTest() {
@@ -793,6 +879,8 @@ describe('ContextBasedRestrictionsV1', () => {
       // NewRuleOperationsApiTypesItem
       const newRuleOperationsApiTypesItemModel = {
         api_type_id: 'testString',
+        display_name: 'testString',
+        description: 'testString',
       };
 
       // NewRuleOperations
@@ -1128,6 +1216,8 @@ describe('ContextBasedRestrictionsV1', () => {
       // NewRuleOperationsApiTypesItem
       const newRuleOperationsApiTypesItemModel = {
         api_type_id: 'testString',
+        display_name: 'testString',
+        description: 'testString',
       };
 
       // NewRuleOperations
@@ -1414,6 +1504,481 @@ describe('ContextBasedRestrictionsV1', () => {
         let err;
         try {
           await contextBasedRestrictionsService.getAccountSettings();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('createZoneAssignment', () => {
+    describe('positive tests', () => {
+      // Request models needed by this operation.
+
+      // EnterpriseTarget
+      const enterpriseTargetModel = {
+        type: 'Account',
+        id: '9ab34cd56ef78ab90cd12ef34ab56cde',
+      };
+
+      // ZoneAssignmentZoneSpec
+      const zoneAssignmentZoneSpecModel = {
+        id: '65810ac762004f22ac19f8f8edf70a34',
+      };
+
+      function __createZoneAssignmentTest() {
+        // Construct the params object for operation createZoneAssignment
+        const accountId = '12ab34cd56ef78ab90cd12ef34ab56cd';
+        const target = enterpriseTargetModel;
+        const zones = [zoneAssignmentZoneSpecModel];
+        const xCorrelationId = 'testString';
+        const transactionId = 'testString';
+        const createZoneAssignmentParams = {
+          accountId,
+          target,
+          zones,
+          xCorrelationId,
+          transactionId,
+        };
+
+        const createZoneAssignmentResult = contextBasedRestrictionsService.createZoneAssignment(createZoneAssignmentParams);
+
+        // all methods should return a Promise
+        expectToBePromise(createZoneAssignmentResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/zone_assignments', 'POST');
+        const expectedAccept = 'application/json';
+        const expectedContentType = 'application/json';
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        checkUserHeader(createRequestMock, 'X-Correlation-Id', xCorrelationId);
+        checkUserHeader(createRequestMock, 'Transaction-Id', transactionId);
+        expect(mockRequestOptions.body.account_id).toEqual(accountId);
+        expect(mockRequestOptions.body.target).toEqual(target);
+        expect(mockRequestOptions.body.zones).toEqual(zones);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __createZoneAssignmentTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.enableRetries();
+        __createZoneAssignmentTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.disableRetries();
+        __createZoneAssignmentTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const createZoneAssignmentParams = {
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        contextBasedRestrictionsService.createZoneAssignment(createZoneAssignmentParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+
+      test('should not have any problems when no parameters are passed in', () => {
+        // invoke the method with no parameters
+        contextBasedRestrictionsService.createZoneAssignment({});
+        checkForSuccessfulExecution(createRequestMock);
+      });
+    });
+  });
+
+  describe('listZoneAssignments', () => {
+    describe('positive tests', () => {
+      function __listZoneAssignmentsTest() {
+        // Construct the params object for operation listZoneAssignments
+        const accountId = 'testString';
+        const xCorrelationId = 'testString';
+        const transactionId = 'testString';
+        const zoneId = 'testString';
+        const targetType = 'Account';
+        const targetId = 'testString';
+        const status = 'accepted';
+        const sort = 'testString';
+        const listZoneAssignmentsParams = {
+          accountId,
+          xCorrelationId,
+          transactionId,
+          zoneId,
+          targetType,
+          targetId,
+          status,
+          sort,
+        };
+
+        const listZoneAssignmentsResult = contextBasedRestrictionsService.listZoneAssignments(listZoneAssignmentsParams);
+
+        // all methods should return a Promise
+        expectToBePromise(listZoneAssignmentsResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/zone_assignments', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        checkUserHeader(createRequestMock, 'X-Correlation-Id', xCorrelationId);
+        checkUserHeader(createRequestMock, 'Transaction-Id', transactionId);
+        expect(mockRequestOptions.qs.account_id).toEqual(accountId);
+        expect(mockRequestOptions.qs.zone_id).toEqual(zoneId);
+        expect(mockRequestOptions.qs.target_type).toEqual(targetType);
+        expect(mockRequestOptions.qs.target_id).toEqual(targetId);
+        expect(mockRequestOptions.qs.status).toEqual(status);
+        expect(mockRequestOptions.qs.sort).toEqual(sort);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __listZoneAssignmentsTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.enableRetries();
+        __listZoneAssignmentsTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.disableRetries();
+        __listZoneAssignmentsTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const accountId = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const listZoneAssignmentsParams = {
+          accountId,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        contextBasedRestrictionsService.listZoneAssignments(listZoneAssignmentsParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.listZoneAssignments({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.listZoneAssignments();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('getZoneAssignment', () => {
+    describe('positive tests', () => {
+      function __getZoneAssignmentTest() {
+        // Construct the params object for operation getZoneAssignment
+        const zoneAssignmentId = 'testString';
+        const xCorrelationId = 'testString';
+        const transactionId = 'testString';
+        const getZoneAssignmentParams = {
+          zoneAssignmentId,
+          xCorrelationId,
+          transactionId,
+        };
+
+        const getZoneAssignmentResult = contextBasedRestrictionsService.getZoneAssignment(getZoneAssignmentParams);
+
+        // all methods should return a Promise
+        expectToBePromise(getZoneAssignmentResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/zone_assignments/{zone_assignment_id}', 'GET');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        checkUserHeader(createRequestMock, 'X-Correlation-Id', xCorrelationId);
+        checkUserHeader(createRequestMock, 'Transaction-Id', transactionId);
+        expect(mockRequestOptions.path.zone_assignment_id).toEqual(zoneAssignmentId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __getZoneAssignmentTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.enableRetries();
+        __getZoneAssignmentTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.disableRetries();
+        __getZoneAssignmentTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const zoneAssignmentId = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const getZoneAssignmentParams = {
+          zoneAssignmentId,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        contextBasedRestrictionsService.getZoneAssignment(getZoneAssignmentParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.getZoneAssignment({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.getZoneAssignment();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('patchZoneAssignment', () => {
+    describe('positive tests', () => {
+      function __patchZoneAssignmentTest() {
+        // Construct the params object for operation patchZoneAssignment
+        const zoneAssignmentId = 'testString';
+        const ifMatch = 'testString';
+        const xCorrelationId = 'testString';
+        const transactionId = 'testString';
+        const force = false;
+        const patchZoneAssignmentParams = {
+          zoneAssignmentId,
+          ifMatch,
+          xCorrelationId,
+          transactionId,
+          force,
+        };
+
+        const patchZoneAssignmentResult = contextBasedRestrictionsService.patchZoneAssignment(patchZoneAssignmentParams);
+
+        // all methods should return a Promise
+        expectToBePromise(patchZoneAssignmentResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/zone_assignments/{zone_assignment_id}', 'PATCH');
+        const expectedAccept = 'application/json';
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        checkUserHeader(createRequestMock, 'If-Match', ifMatch);
+        checkUserHeader(createRequestMock, 'X-Correlation-Id', xCorrelationId);
+        checkUserHeader(createRequestMock, 'Transaction-Id', transactionId);
+        expect(mockRequestOptions.qs.force).toEqual(force);
+        expect(mockRequestOptions.path.zone_assignment_id).toEqual(zoneAssignmentId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __patchZoneAssignmentTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.enableRetries();
+        __patchZoneAssignmentTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.disableRetries();
+        __patchZoneAssignmentTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const zoneAssignmentId = 'testString';
+        const ifMatch = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const patchZoneAssignmentParams = {
+          zoneAssignmentId,
+          ifMatch,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        contextBasedRestrictionsService.patchZoneAssignment(patchZoneAssignmentParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.patchZoneAssignment({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.patchZoneAssignment();
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+    });
+  });
+
+  describe('deleteZoneAssignment', () => {
+    describe('positive tests', () => {
+      function __deleteZoneAssignmentTest() {
+        // Construct the params object for operation deleteZoneAssignment
+        const zoneAssignmentId = 'testString';
+        const xCorrelationId = 'testString';
+        const transactionId = 'testString';
+        const force = false;
+        const deleteZoneAssignmentParams = {
+          zoneAssignmentId,
+          xCorrelationId,
+          transactionId,
+          force,
+        };
+
+        const deleteZoneAssignmentResult = contextBasedRestrictionsService.deleteZoneAssignment(deleteZoneAssignmentParams);
+
+        // all methods should return a Promise
+        expectToBePromise(deleteZoneAssignmentResult);
+
+        // assert that create request was called
+        expect(createRequestMock).toHaveBeenCalledTimes(1);
+
+        const mockRequestOptions = getOptions(createRequestMock);
+
+        checkUrlAndMethod(mockRequestOptions, '/v1/zone_assignments/{zone_assignment_id}', 'DELETE');
+        const expectedAccept = undefined;
+        const expectedContentType = undefined;
+        checkMediaHeaders(createRequestMock, expectedAccept, expectedContentType);
+        checkUserHeader(createRequestMock, 'X-Correlation-Id', xCorrelationId);
+        checkUserHeader(createRequestMock, 'Transaction-Id', transactionId);
+        expect(mockRequestOptions.qs.force).toEqual(force);
+        expect(mockRequestOptions.path.zone_assignment_id).toEqual(zoneAssignmentId);
+      }
+
+      test('should pass the right params to createRequest with enable and disable retries', () => {
+        // baseline test
+        __deleteZoneAssignmentTest();
+
+        // enable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.enableRetries();
+        __deleteZoneAssignmentTest();
+
+        // disable retries and test again
+        createRequestMock.mockClear();
+        contextBasedRestrictionsService.disableRetries();
+        __deleteZoneAssignmentTest();
+      });
+
+      test('should prioritize user-given headers', () => {
+        // parameters
+        const zoneAssignmentId = 'testString';
+        const userAccept = 'fake/accept';
+        const userContentType = 'fake/contentType';
+        const deleteZoneAssignmentParams = {
+          zoneAssignmentId,
+          headers: {
+            Accept: userAccept,
+            'Content-Type': userContentType,
+          },
+        };
+
+        contextBasedRestrictionsService.deleteZoneAssignment(deleteZoneAssignmentParams);
+        checkMediaHeaders(createRequestMock, userAccept, userContentType);
+      });
+    });
+
+    describe('negative tests', () => {
+      test('should enforce required parameters', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.deleteZoneAssignment({});
+        } catch (e) {
+          err = e;
+        }
+
+        expect(err.message).toMatch(/Missing required parameters/);
+      });
+
+      test('should reject promise when required params are not given', async () => {
+        let err;
+        try {
+          await contextBasedRestrictionsService.deleteZoneAssignment();
         } catch (e) {
           err = e;
         }

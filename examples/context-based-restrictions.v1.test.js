@@ -36,6 +36,7 @@ const { readExternalSources } = require('ibm-cloud-sdk-core');
 // CONTEXT_BASED_RESTRICTIONS_TEST_ACCOUNT_ID=<the id of the account under which test CBR zones and rules are created>
 // CONTEXT_BASED_RESTRICTIONS_TEST_SERVICE_NAME=<the name of the service to be associated with the test CBR rules>
 // CONTEXT_BASED_RESTRICTIONS_TEST_VPC_CRN=<the CRN of the vpc instance to be associated with the test CBR rules>
+// CONTEXT_BASED_RESTRICTIONS_TEST_TARGET_ACCOUNT_ID=<the id of a child account in the enterprise that owns the test account, used as the zone assignment target>
 //
 // These configuration properties can be exported as environment variables, or stored
 // in a configuration file and then:
@@ -60,7 +61,8 @@ describe('ContextBasedRestrictionsV1', () => {
     authUrl,
     testAccountId: accountId,
     testServiceName: serviceName,
-    testVpcCrn: vpcCRN
+    testVpcCrn: vpcCRN,
+    testTargetAccountId: targetAccountId,
   } = config;
 
   expect(config).not.toBeNull();
@@ -76,11 +78,15 @@ describe('ContextBasedRestrictionsV1', () => {
   expect(serviceName).toBeDefined();
   expect(vpcCRN).not.toBeNull();
   expect(vpcCRN).toBeDefined();
+  expect(targetAccountId).not.toBeNull();
+  expect(targetAccountId).toBeDefined();
 
   let zoneId;
   let zoneRev;
   let ruleId;
   let ruleRev;
+  let zoneAssignmentId;
+  let zoneAssignmentRev;
 
   test('createZone request example', async () => {
     consoleLogMock.mockImplementation((output) => {
@@ -526,6 +532,173 @@ describe('ContextBasedRestrictionsV1', () => {
 
     // end-get_account_settings
   });
+
+  test('createZoneAssignment request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('createZoneAssignment() result:');
+    // begin-create_zone_assignment
+
+    // Request models needed by this operation.
+
+    // EnterpriseTarget
+    const enterpriseTargetModel = {
+      type: 'Account',
+      id: targetAccountId,
+    };
+
+    // ZoneAssignmentZoneSpec
+    const zoneAssignmentZoneSpecModel = {
+      id: zoneId,
+    };
+
+    const params = {
+      accountId,
+      target: enterpriseTargetModel,
+      zones: [zoneAssignmentZoneSpecModel],
+    };
+
+    try {
+      const res = await contextBasedRestrictionsService.createZoneAssignment(params);
+      zoneAssignmentId = res.result.assignments[0].id;
+      zoneAssignmentRev = res.headers.etag;
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+
+    // end-create_zone_assignment
+  });
+
+  test('listZoneAssignments request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('listZoneAssignments() result:');
+    // begin-list_zone_assignments
+
+    const params = {
+      accountId,
+    };
+
+    try {
+      const res = await contextBasedRestrictionsService.listZoneAssignments(params);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+
+    // end-list_zone_assignments
+  });
+
+  test('getZoneAssignment request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('getZoneAssignment() result:');
+    // begin-get_zone_assignment
+
+    const params = {
+      zoneAssignmentId,
+    };
+
+    try {
+      const res = await contextBasedRestrictionsService.getZoneAssignment(params);
+      zoneAssignmentRev = res.headers.etag;
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+
+    // end-get_zone_assignment
+  });
+
+  test('patchZoneAssignment request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    originalLog('patchZoneAssignment() result:');
+    // begin-patch_zone_assignment
+
+    const params = {
+      zoneAssignmentId,
+      ifMatch: zoneAssignmentRev,
+    };
+
+    try {
+      const res = await contextBasedRestrictionsService.patchZoneAssignment(params);
+      console.log(JSON.stringify(res.result, null, 2));
+    } catch (err) {
+      console.warn(err);
+    }
+
+    // end-patch_zone_assignment
+  });
+
+  test('deleteZoneAssignment request example', async () => {
+    consoleLogMock.mockImplementation((output) => {
+      originalLog(output);
+    });
+    consoleWarnMock.mockImplementation((output) => {
+      // if an error occurs, display the message and then fail the test
+      originalWarn(output);
+      expect(true).toBeFalsy();
+    });
+
+    // begin-delete_zone_assignment
+
+    const params = {
+      zoneAssignmentId,
+    };
+
+    try {
+      await contextBasedRestrictionsService.deleteZoneAssignment(params);
+    } catch (err) {
+      console.warn(err);
+    }
+
+    // end-delete_zone_assignment
+
+    // The deletion is processed asynchronously, and a zone can't be deleted while an
+    // assignment still references it. Wait until the assignment is gone (404).
+    let getStatus = 200;
+    for (let attempt = 0; attempt < 30 && getStatus !== 404; attempt += 1) {
+      try {
+        await contextBasedRestrictionsService.getZoneAssignment({ zoneAssignmentId });
+        getStatus = 200;
+      } catch (err) {
+        getStatus = err.status;
+      }
+      if (getStatus !== 404) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+  }, 200000);
 
   test('listAvailableServiceOperations request example', async () => {
     consoleLogMock.mockImplementation((output) => {
